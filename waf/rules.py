@@ -57,17 +57,7 @@ class WAFEngine:
 
     def check(self, payload: str) -> dict:
         normalized = normalize(payload)
-        """
-        Returns:
-            {
-                "blocked": bool,
-                "reason": str,
-                "rule": str,
-                "category": str,
-                "severity": str,
-                "matches": list[str]
-            }
-        """
+        
         if not normalized:
             return {"blocked": False, "reason": "", "rule": "NONE", "category": "", "severity": "", "matches": []}
 
