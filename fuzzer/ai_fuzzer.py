@@ -136,7 +136,7 @@ Example: ["payload1", "payload2", "payload3"]"""
             return []
 
         feedback_lines = []
-        for item in blocked_by[:5]:
+        for item in blocked_by: 
             line = f"  - payload: {item.get('payload','')[:50]}"
             if item.get('waf_rule') and item['waf_rule'] != 'NONE':
                 line += f" | WAF rule: {item['waf_rule']}"
