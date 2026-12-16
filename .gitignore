@@ -1,0 +1,17 @@
+# 비밀 키 — 절대 커밋 금지
+.env
+
+# 파이썬
+__pycache__/
+*.pyc
+
+# 자동 생성 로그 (요청 로그 / 디텍터 CSV)
+logs/requests.jsonl
+model/detector_logs_*.csv
+
+# 모델 백업 / 오염된 기록 백업
+model/saved/*.joblib.bak
+logs/*.bak
+
+# 테스트 기록(ledger)은 포폴 증거이므로 커밋 유지:
+#   logs/test_runs.jsonl, logs/TEST_LEDGER.md, logs/fuzz_result.json

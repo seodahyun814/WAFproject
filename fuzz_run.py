@@ -57,8 +57,11 @@ def main():
     seeds = SEEDS[args.category]
     print(f"\n  카테고리: {args.category} | 시드: {len(seeds)}개 | AI: {args.ai}")
 
+    import time
+    _t0 = time.time()
     engine = FuzzEngine(use_ai=args.ai, max_rounds=args.rounds)
     result = engine.run(seeds=seeds, n_per_fuzzer=args.n)
+    _elapsed = time.time() - _t0
 
     # 결과 저장
     import json
@@ -67,6 +70,39 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     print(f"  결과 저장: {out}")
+
+    # ── 테스트 기록(ledger)에 남기기 ──────────────────────
+    from testlog import record_run
+    backend = (f"gmi:{os.getenv('GMI_MODEL', 'default')}" if args.ai else "rule-only")
+    rec = record_run(
+        run_type="fuzz",
+        backend=backend,
+        category=args.category,
+        params={"rounds": args.rounds, "n_per_fuzzer": args.n, "seeds": len(seeds)},
+        counts={
+            "payloads_tested": result.get("total", 0),
+            "bypassed":        len(result.get("bypassed", [])),
+            "blindspot":       len(result.get("blindspot", [])),
+            "blocked":         result.get("total", 0)
+                               - len(result.get("bypassed", []))
+                               - len(result.get("blindspot", [])),
+        },
+        duration_sec=_elapsed,
+        notes=f"fuzz_run.py --category {args.category}" + (" --ai" if args.ai else ""),
+    )
+    print(f"  📒 테스트 기록 저장됨: run_id={rec['run_id']}  (누적 기록은 logs/TEST_LEDGER.md)")
+
+    # ── 실제 우회/사각지대 payload를 영구 보존 (덮어쓰기되는 fuzz_result.json과 달리 append) ──
+    findings = []
+    for fp in result.get("bypassed", []):
+        findings.append({"run_id": rec["run_id"], "kind": "bypass", **fp})
+    for fp in result.get("blindspot", []):
+        findings.append({"run_id": rec["run_id"], "kind": "blindspot", **fp})
+    if findings:
+        with open("logs/findings.jsonl", "a", encoding="utf-8") as f:
+            for item in findings:
+                f.write(json.dumps(item, ensure_ascii=False) + "\n")
+        print(f"  🔎 findings {len(findings)}건 저장됨: logs/findings.jsonl")
 
 
 if __name__ == "__main__":

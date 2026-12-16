@@ -20,9 +20,47 @@ Flask + sklearn 기반 WAF/AI 탐지 데모 프로젝트
 
 ```bash
 pip install -r requirements.txt
-python run.py
+python run.py          # (Windows는 py run.py)
 # → http://localhost:5000
 ```
+
+## AI 퍼저 — GMI Cloud 연결
+
+AI 퍼저는 **GMI Cloud(OpenAI 호환 API)** 를 사용한다.
+
+```bash
+# 1) https://console.gmicloud.ai 에서 API 키 발급
+# 2) 환경변수 템플릿 복사 후 값 채우기
+copy .env.example .env     # (bash: cp .env.example .env)
+#    GMI_API_KEY / GMI_MODEL 입력 (모델 슬러그는 콘솔에서 확인)
+# 3) 연결 테스트
+py ai_fuzzer.py
+# 4) AI 퍼징 실행
+py fuzz_run.py --ai --category sqli --rounds 3
+```
+
+| 환경변수 | 기본값 | 설명 |
+|----------|--------|------|
+| `GMI_API_KEY` | (없음, 필수) | GMI Cloud 콘솔 발급 키 |
+| `GMI_BASE_URL` | `https://api.gmi-serving.com/v1` | OpenAI 호환 엔드포인트 |
+| `GMI_MODEL` | `deepseek-ai/DeepSeek-V3` | 사용할 모델 슬러그 |
+
+키가 없으면 AI 퍼저는 자동 비활성화되고 규칙 기반 퍼저만 동작한다.
+
+## 테스트 기록 (포트폴리오용)
+
+모든 테스트 실행은 `testlog.py`가 자동으로 기록한다.
+
+| 파일 | 내용 |
+|------|------|
+| `logs/test_runs.jsonl` | 실행 1회 = 1줄, 원본 기록 (append-only) |
+| `logs/TEST_LEDGER.md` | 누적 통계 + 실행별 표 (매 실행 재생성) |
+| `logs/findings.jsonl` | 실제 우회/사각지대 payload (append-only, 사라지지 않음) |
+| `logs/FINDINGS.md` | 주요 취약점 분석 + 근본원인 + 권고 (사람이 읽는 리포트) |
+
+`evaluate.py`, `fuzz_run.py` 를 돌리면 실행 종류·백엔드·테스트한 페이로드 수·
+차단/우회/사각지대 건수·Precision/Recall/F1·소요시간·git commit이 남는다.
+현재까지 요약만 보려면: `py testlog.py`
 
 ## 구조
 

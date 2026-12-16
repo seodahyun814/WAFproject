@@ -6,12 +6,14 @@ WAF + AI 탐지 성능 평가 스크립트
 3. WAF 사각지대 찾기     → WAF는 통과했지만 AI가 잡은 케이스
 """
 
-import sys, os
+import sys, os, time
 sys.path.insert(0, os.path.dirname(__file__))
 
 from waf.rules import WAFEngine
 from model.detector import AIDetector
+from testlog import record_run
 
+_T0 = time.time()
 waf = WAFEngine()
 ai  = AIDetector()
 
@@ -211,3 +213,35 @@ else:
 print(SEP2)
 print("  완료. logs/ 디렉토리에 요청 로그가 쌓입니다.")
 print(SEP2)
+
+
+# ════════════════════════════════════════════════════════
+#  테스트 기록(ledger)에 이번 실행 남기기
+# ════════════════════════════════════════════════════════
+_elapsed = time.time() - _T0
+_payloads_tested = len(BYPASS_CASES) + len(TEST_MALICIOUS) + len(TEST_BENIGN)
+_rec = record_run(
+    run_type="evaluate",
+    backend="rule+ai",
+    category="mixed",
+    params={
+        "bypass_cases":   len(BYPASS_CASES),
+        "test_malicious": len(TEST_MALICIOUS),
+        "test_benign":    len(TEST_BENIGN),
+    },
+    counts={
+        "payloads_tested": _payloads_tested,
+        "blocked":         TP + FP,
+        "blindspot":       len(blindspot_cases),
+        "TP": TP, "FP": FP, "TN": TN, "FN": FN,
+    },
+    metrics={
+        "precision": round(precision, 3),
+        "recall":    round(recall, 3),
+        "f1":        round(f1, 3),
+        "accuracy":  round(accuracy, 3),
+    },
+    duration_sec=_elapsed,
+    notes="evaluate.py bypass+metrics+blindspot 평가",
+)
+print(f"\n  📒 테스트 기록 저장됨: run_id={_rec['run_id']}  (누적 기록은 logs/TEST_LEDGER.md)")

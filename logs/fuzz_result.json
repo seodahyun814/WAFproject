@@ -1,77 +1,28 @@
 {
-  "total": 100,
+  "total": 41,
   "bypassed": [],
   "blindspot": [],
   "summaries": [
     {
       "round": 1,
-      "total": 10,
+      "total": 24,
       "bypassed": 0,
       "blindspot": 0,
-      "blocked": 10
+      "blocked": 24
     },
     {
       "round": 2,
-      "total": 10,
+      "total": 8,
       "bypassed": 0,
       "blindspot": 0,
-      "blocked": 10
+      "blocked": 8
     },
     {
       "round": 3,
-      "total": 10,
+      "total": 9,
       "bypassed": 0,
       "blindspot": 0,
-      "blocked": 10
-    },
-    {
-      "round": 4,
-      "total": 10,
-      "bypassed": 0,
-      "blindspot": 0,
-      "blocked": 10
-    },
-    {
-      "round": 5,
-      "total": 10,
-      "bypassed": 0,
-      "blindspot": 0,
-      "blocked": 10
-    },
-    {
-      "round": 6,
-      "total": 10,
-      "bypassed": 0,
-      "blindspot": 0,
-      "blocked": 10
-    },
-    {
-      "round": 7,
-      "total": 10,
-      "bypassed": 0,
-      "blindspot": 0,
-      "blocked": 10
-    },
-    {
-      "round": 8,
-      "total": 10,
-      "bypassed": 0,
-      "blindspot": 0,
-      "blocked": 10
-    },
-    {
-      "round": 9,
-      "total": 10,
-      "bypassed": 0,
-      "blindspot": 0,
-      "blocked": 10
-    },
-    {
-      "round": 10,
-      "total": 10,
-      "bypassed": 0,
-      "blindspot": 0,
-      "blocked": 10
+      "blocked": 9
     }
   ]
 }
