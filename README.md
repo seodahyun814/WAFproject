@@ -139,10 +139,27 @@ javascript:alert(1)
 $(whoami)
 ```
 
-## 다음 단계 (BOB 프로젝트 확장)
+## 대규모 평가 & 우회 패치
 
-- [ ] 학습 데이터 확장 (OWASP dataset, SecLists)
-- [ ] 모델 저장/로드 (`joblib`)
-- [ ] Bypass 페이로드 실험 (인코딩 우회, 대소문자 변환)
-- [ ] 탐지 성능 측정 (Precision / Recall / F1)
+실제 공격 사전(SecLists)과 정상 단어 1만 개로 대규모 평가하고,
+AI 퍼저가 찾은 인코딩 우회를 `normalizer`에서 막았다. 상세: `logs/FINDINGS.md`.
+
+```bash
+py tools/download_seclists.py        # 평가 데이터 받기 (SecLists/ 는 gitignore)
+py evaluate_seclists.py --tag after  # 악성4.5천+정상1만 = 14,499개 탐지율/오탐
+py evaluate_encoding_stress.py       # 인코딩 회피 차단율 패치 전/후 비교
+```
+
+- 인코딩 회피 스트레스(실제 SecLists 변형 3,000개): 차단율 **81.4% → 99.9%**
+  (4중 URL 인코딩 13.7% → 100%), 오탐 회귀 없음.
+- 퍼저가 찾은 완전 우회 7건 → 패치 후 7건 전부 차단.
+
+## 진행 상황 / 다음 단계
+
+- [x] 학습 데이터 확장 (SecLists 연동 — `model/detector.py`)
+- [x] 모델 저장/로드 (`joblib`)
+- [x] Bypass 페이로드 실험 (AI 퍼저 + 인코딩 회피 스트레스셋)
+- [x] 탐지 성능 측정 (Precision / Recall / F1 — `evaluate.py`, `evaluate_seclists.py`)
+- [x] 인코딩 우회 근본원인 분석 & 패치 (`waf/normalizer.py`)
+- [ ] 룰 커버리지 확장 (Windows 경로 / php 래퍼 / `....//` — LFI 미탐 보완)
 - [ ] 정책 기반 화이트리스트 추가

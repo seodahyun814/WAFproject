@@ -7,7 +7,7 @@ WAF 룰 엔진
 import re
 from dataclasses import dataclass, field
 from typing import List, Optional
-from .normalizer import normalize
+from .normalizer import normalize, compact
 
 @dataclass
 class WAFRule:
@@ -57,13 +57,18 @@ class WAFEngine:
 
     def check(self, payload: str) -> dict:
         normalized = normalize(payload)
-        
+        # 공백/탭으로 쪼갠 키워드 우회 복원용 (c at → cat)
+        compacted  = compact(payload)
+
         if not normalized:
             return {"blocked": False, "reason": "", "rule": "NONE", "category": "", "severity": "", "matches": []}
 
         matched_rules = []
         for rule, pattern in self._compiled:
             m = pattern.search(normalized)
+            # 공백 정규화 형태에서 못 잡으면, 공백 제거 형태에서 한 번 더 시도
+            if not m and compacted and compacted != normalized:
+                m = pattern.search(compacted)
             if m:
                 matched_rules.append((rule, m.group(0)))
 

@@ -63,6 +63,42 @@ sqli·xss는 우회 0건 — 정규식 룰 + AI feature 조합이 견고.
 
 ---
 
+## ✅ 패치 적용 & 재검증 (2026-12-17)
+
+위 권고 1·2를 `waf/normalizer.py`·`waf/rules.py`에 반영했다.
+
+**바뀐 것**
+- `normalizer.py`: URL 디코딩을 **고정 3회 → "변화 없을 때까지"(상한 20회)** 재귀.
+- `normalizer.py`: null 바이트 제거를 **디코딩 사이에 교대로** 수행 →
+  `%2<NUL>fetc` 같은 "null로 인코딩 쪼개기" 무력화. `compact()` 헬퍼 추가.
+- `rules.py`: 룰을 정규화 형태에서 못 잡으면 **공백 제거 형태(`c at`→`cat`)에서 한 번 더** 매칭.
+
+**검증 1 — 과거 우회 페이로드 재공격**
+- 퍼저가 찾았던 완전 우회 **7건 → 7건 전부 차단**.
+
+**검증 2 — 인코딩 회피 스트레스 테스트** (`evaluate_encoding_stress.py`,
+실제 SecLists 악성 600개를 2~4중 인코딩·탭분해·null삽입으로 3,000개 변형)
+
+| 회피 변형 | 패치 전 차단 | 패치 후 차단 |
+|-----------|-------------|-------------|
+| 4중 URL 인코딩 | **13.7%** | **100%** |
+| 탭 분해 | 97.5% | 99.8% |
+| null 삽입 | 97.8% | 100% |
+| **전체** | **81.4%** | **99.9%** |
+
+→ 평문이면 잡히는 공격을 인코딩으로 숨겼을 때 구버전은 **556건이 빠져나갔고**,
+패치 후 2,998/3,000 차단. 재귀 디코딩 수정의 직접 효과(4중 인코딩 13.7%→100%).
+
+**오탐 회귀 없음**: 커브드 평가셋 Precision/Recall/F1 = 1.000,
+SecLists 1만 정상단어 평가 Precision 0.999 유지.
+
+**아직 남은 것 (정직한 한계)**: SecLists `LFI-Jhaddix` 원본 집계 탐지율(path 49.4%)은
+패치 전후 동일하다. 남은 미탐은 *인코딩* 문제가 아니라 **룰 커버리지 공백** —
+Windows 경로(`C:\boot.ini`), php 래퍼(`php://filter`), `....//` 필터링 등 —
+이라서 디코딩 수정으로는 안 바뀐다. 이는 별개의 후속 과제(룰 추가)로 분리한다.
+
+---
+
 ## 주석 — AI 사각지대 4건 중 3건은 "오탐"
 
 AI 퍼저(LLM)가 공격 생성을 거부하며 **방어 조언 문장**을 반환할 때가 있었다. 초기엔 이런
@@ -88,4 +124,8 @@ copy .env.example .env      # GMI_API_KEY 입력
 py fuzz_run.py --ai --category cmdi --rounds 3
 py fuzz_run.py --ai --category path --rounds 3
 # 우회 payload → logs/findings.jsonl, 통계 → logs/TEST_LEDGER.md
+
+# 대규모 평가 (SecLists 필요: py tools/download_seclists.py)
+py evaluate_seclists.py --tag after      # 1만4천개 탐지율/오탐 측정
+py evaluate_encoding_stress.py           # 인코딩 회피 패치 전/후 비교
 ```

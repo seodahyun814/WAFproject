@@ -1,0 +1,25 @@
+{
+  "tag": "before",
+  "recall": 0.8813069571015781,
+  "precision": 0.9987405541561712,
+  "f1": 0.9363561223284922,
+  "accuracy": 0.962825022415339,
+  "bypassed": 534,
+  "blindspot": 243,
+  "TP": 3965,
+  "FN": 534,
+  "FP": 5,
+  "TN": 9995,
+  "per_category_total": {
+    "sqli": 345,
+    "xss": 224,
+    "cmdi": 3000,
+    "path": 930
+  },
+  "per_category_caught": {
+    "sqli": 283,
+    "xss": 223,
+    "cmdi": 3000,
+    "path": 459
+  }
+}

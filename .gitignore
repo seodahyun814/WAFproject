@@ -13,5 +13,8 @@ model/detector_logs_*.csv
 model/saved/*.joblib.bak
 logs/*.bak
 
+# SecLists 원본 데이터 (서드파티 대용량, 재현은 download 스크립트로)
+SecLists/
+
 # 테스트 기록(ledger)은 포폴 증거이므로 커밋 유지:
 #   logs/test_runs.jsonl, logs/TEST_LEDGER.md, logs/fuzz_result.json
